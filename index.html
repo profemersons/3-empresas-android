@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Missão Patrimônio</title>
+
+<!-- FONTE PADRÃO -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin:0;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(180deg,#0f172a,#020617);
+  color:white;
+}
+
+.intro { text-align:center; }
+.screen { padding:20px; }
+.hidden { display:none; }
+
+.btn-wrap {
+  display:flex;
+  justify-content:center;
+  margin-top:10px;
+}
+
+button {
+  width:100%;
+  max-width:320px;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#22c55e;
+  color:white;
+  font-size:16px;
+}
+
+.card {
+  background:#1e293b;
+  padding:12px;
+  border-radius:12px;
+  margin:8px 0;
+}
+
+.item {
+  background:#334155;
+  margin:6px 0;
+  padding:10px;
+  border-radius:10px;
+}
+
+.columns {
+  display:grid;
+  gap:12px;
+  margin-top:15px;
+}
+
+.box {
+  min-height:120px;
+  padding:10px;
+  border-radius:12px;
+}
+
+.bens { border:2px solid #22c55e; }
+.direitos { border:2px solid #3b82f6; }
+.obrigacoes { border:2px solid #ef4444; }
+
+.footer {
+  margin-top:15px;
+  background:#020617;
+  padding:12px;
+  border-radius:12px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div id="start" class="screen intro">
+
+<h1>📊 Missão Patrimônio</h1>
+
+<p style="max-width:500px; margin:auto">
+Hoje vocês assumem o papel de analistas contábeis 🧠💼  
+e terão a missão de organizar o patrimônio de diferentes empresas.
+</p>
+
+<h3>💰 Bens | 📄 Direitos | 💸 Obrigações</h3>
+<h3>PL = Bens + Direitos − Obrigações</h3>
+
+<p style="opacity:0.8">
+Feito com carinho e exclusividade para ADM5 🤍
+</p>
+
+<div class="btn-wrap">
+<button onclick="start()">Iniciar Missão</button>
+</div>
+
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen hidden">
+
+<h2 id="empresa"></h2>
+<p id="contexto" style="opacity:0.8"></p>
+
+<div id="lista"></div>
+
+<div class="columns">
+
+<div class="box bens"
+onclick="if(isMobile) classificar('bens')"
+ondragover="allowDrop(event)" ondrop="drop(event,'bens')">
+<h4>💰 Bens</h4>
+<div id="bensBox"></div>
+</div>
+
+<div class="box direitos"
+onclick="if(isMobile) classificar('direitos')"
+ondragover="allowDrop(event)" ondrop="drop(event,'direitos')">
+<h4>📄 Direitos</h4>
+<div id="direitosBox"></div>
+</div>
+
+<div class="box obrigacoes"
+onclick="if(isMobile) classificar('obrigacoes')"
+ondragover="allowDrop(event)" ondrop="drop(event,'obrigacoes')">
+<h4>💸 Obrigações</h4>
+<div id="obrigacoesBox"></div>
+</div>
+
+</div>
+
+<div class="footer">
+<p>💰 Bens: <span id="b">R$ 0,00</span></p>
+<p>📄 Direitos: <span id="d">R$ 0,00</span></p>
+<p>💸 Obrigações: <span id="o">R$ 0,00</span></p>
+
+<h3>📊 Patrimônio Líquido</h3>
+<h2 id="pl">R$ 0,00</h2>
+</div>
+
+<div class="btn-wrap">
+<button onclick="next()">Próxima Empresa</button>
+</div>
+
+</div>
+
+<script>
+
+// DETECÇÃO MOBILE
+let isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+let nivel=0;
+let selecionado=null;
+
+let empresas=[
+{
+nome:"Mercado Bairro Feliz",
+contexto:"Pequeno mercado com vendas à vista e a prazo.",
+itens:[
+["💵 Caixa",6800],
+["🏦 Conta bancária",14200],
+["📦 Estoque de mercadorias",28500],
+["🪑 Móveis da loja",9700],
+["👥 Clientes a receber",12400],
+["📄 Duplicatas a receber",5600],
+["📦 Mercadorias pagas antecipadamente",3800],
+["💰 Aplicação financeira",11000],
+["🧾 Fornecedores a pagar",18900],
+["💸 Salários a pagar",7200],
+["⚡ Energia a pagar",2600]
+]
+},
+{
+nome:"TurboCar Oficina",
+contexto:"Oficina mecânica com serviços e venda de peças.",
+itens:[
+["🔧 Equipamentos",42000],
+["🚗 Veículo da empresa",38000],
+["💵 Caixa",4900],
+["📦 Peças em estoque",21300],
+["🧾 Seguro antecipado",6500],
+["👥 Clientes a receber",18700],
+["📈 Juros a receber",2400],
+["🧾 Fornecedores a pagar",14800],
+["🏦 Empréstimo bancário",52000],
+["🏠 Aluguel a pagar",5600],
+["🧾 Impostos a pagar",8900],
+["🚗 Financiamento",17000]
+]
+},
+{
+nome:"Logística Brasil S/A",
+contexto:"Empresa logística de grande porte com operações nacionais.",
+itens:[
+["🏢 Centro de distribuição",520000],
+["🚛 Frota de caminhões",280000],
+["🖥️ Equipamentos de TI",75000],
+["📦 Estoque operacional",110000],
+["💵 Caixa",15000],
+["🏦 Contas bancárias",95000],
+["👥 Clientes a receber",180000],
+["📄 Duplicatas a receber",120000],
+["💰 Aplicações financeiras",150000],
+["🧾 Seguro antecipado",18000],
+["📈 Receita antecipada",25000],
+["🧾 Fornecedores a pagar",95000],
+["🏦 Empréstimos",260000],
+["🚛 Financiamento",140000],
+["🧾 Impostos a pagar",72000],
+["💸 Salários a pagar",88000],
+["🏛️ INSS a recolher",31000]
+]
+}
+];
+
+let totais={bens:0,direitos:0,obrigacoes:0};
+
+function formatar(v){
+return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+
+function start(){
+document.getElementById("start").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+load();
+}
+
+function load(){
+let emp=empresas[nivel];
+
+document.getElementById("empresa").innerText=emp.nome;
+document.getElementById("contexto").innerText=emp.contexto;
+
+let html="";
+
+emp.itens.forEach((i,idx)=>{
+
+if(isMobile){
+html+=`<div class="card item" onclick="selecionar(${idx})" id="item${idx}">
+${i[0]} — ${formatar(i[1])}
+</div>`;
+}else{
+html+=`<div class="card item" draggable="true" id="item${idx}"
+ondragstart="drag(event,${i[1]})">
+${i[0]} — ${formatar(i[1])}
+</div>`;
+}
+
+});
+
+document.getElementById("lista").innerHTML=html;
+
+totais={bens:0,direitos:0,obrigacoes:0};
+update();
+
+document.getElementById("bensBox").innerHTML="";
+document.getElementById("direitosBox").innerHTML="";
+document.getElementById("obrigacoesBox").innerHTML="";
+}
+
+function selecionar(i){
+selecionado = {
+el:document.getElementById("item"+i),
+valor:empresas[nivel].itens[i][1]
+};
+
+document.querySelectorAll(".item").forEach(el=>el.style.outline="none");
+selecionado.el.style.outline="2px solid #22c55e";
+}
+
+// DRAG (PC)
+function drag(ev,valor){
+ev.dataTransfer.setData("id",ev.target.id);
+ev.dataTransfer.setData("valor",valor);
+}
+
+function allowDrop(ev){ ev.preventDefault(); }
+
+function drop(ev,cat){
+ev.preventDefault();
+
+let id=ev.dataTransfer.getData("id");
+let valor=parseInt(ev.dataTransfer.getData("valor"));
+
+let el=document.getElementById(id);
+
+totais[cat]+=valor;
+update();
+
+document.getElementById(cat+"Box").appendChild(el);
+}
+
+// MOBILE
+function classificar(cat){
+if(!selecionado) return;
+
+totais[cat]+=selecionado.valor;
+update();
+
+document.getElementById(cat+"Box").appendChild(selecionado.el);
+selecionado=null;
+}
+
+function update(){
+document.getElementById("b").innerText=formatar(totais.bens);
+document.getElementById("d").innerText=formatar(totais.direitos);
+document.getElementById("o").innerText=formatar(totais.obrigacoes);
+document.getElementById("pl").innerText=
+formatar(totais.bens+totais.direitos-totais.obrigacoes);
+}
+
+function next(){
+nivel++;
+if(nivel>=empresas.length){
+alert("Missão concluída! 🚀");
+return;
+}
+load();
+}
+
+</script>
+
+</body>
+</html>
